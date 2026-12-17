@@ -1,0 +1,10 @@
+name = "learning-station-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# 請勿在這裡寫入 GEMINI_API_KEY！
+# 請於 Cloudflare Dashboard -> Worker -> Settings -> Variables and Secrets 中新增：
+# 1. GEMINI_API_KEY       (選 Encrypt 加密保存)
+# 2. ADMIN_EMAIL          (你的管理者 Gmail，例如 yourname@gmail.com)
+# 3. FIREBASE_PROJECT_ID  (你的 Firebase 專案 ID)
+# 4. ALLOWED_ORIGIN       (你的前端網站網址，例如 https://yourname.github.io)
