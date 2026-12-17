@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學習中央車站｜互動月台學習模板</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 頂部車站導覽列 -->
+  <header class="station-header">
+    <div class="header-inner">
+      <button id="btn-home" class="brand-btn" type="button" title="返回車站大廳">
+        <span class="brand-icon" aria-hidden="true">🚉</span>
+        <span class="brand-text">
+          <strong>學習中央車站</strong>
+          <small>Learning Station Template</small>
+        </span>
+      </button>
+
+      <nav class="header-actions" aria-label="主要工具">
+        <button id="btn-mistakes" class="nav-pill nav-pill-danger" type="button">
+          <span>📕 錯題月台</span>
+          <span id="mistake-badge" class="badge">0</span>
+        </button>
+        <button id="btn-manage-platforms" class="nav-pill" type="button">
+          <span>🚉 管理月台</span>
+        </button>
+        <button id="btn-import" class="nav-pill" type="button">
+          <span>➕ 匯入 JSON</span>
+        </button>
+        <button id="btn-ai-gen" class="nav-pill nav-pill-accent" type="button">
+          <span>🤖 AI 生課（多檔）</span>
+        </button>
+        <button id="btn-auth" class="nav-pill hidden" type="button">
+          <span>🔑 Google 登入</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="station-main">
+    <!-- ========== 視圖 1：車站大廳（所有月台與路線） ========== -->
+    <section id="view-lobby" class="view active">
+      <div class="departure-board">
+        <div class="board-left">
+          <div class="board-tag">DEPARTURES • 月台發車資訊</div>
+          <h1>選擇你的學習月台，搭車出發！</h1>
+          <p class="board-desc">
+            這是一套「模板與教材分離」的學習網站範例：涵蓋單字翻卡、四選一闖關、自動錯題本與語音朗讀。隨時可匯入你自己的教材 JSON 立即套用。
+          </p>
+        </div>
+        <div class="board-stats">
+          <div class="stat-box">
+            <span class="stat-label">已通關站點</span>
+            <strong id="stat-cleared">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">待複習錯題</span>
+            <strong id="stat-mistakes">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">熟練字卡</span>
+            <strong id="stat-mastered">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 月台分類篩選列 -->
+      <div id="platform-tabs" class="platform-tabs" role="tablist" aria-label="月台分類"></div>
+
+      <!-- 動態生成的月台與路線卡片 -->
+      <div id="platforms-container" class="platforms-container"></div>
+    </section>
+
+    <!-- ========== 視圖 2：單一路線站點圖（各單元關卡） ========== -->
+    <section id="view-course" class="view">
+      <div class="subview-nav">
+        <button class="btn-back" data-action="go-lobby" type="button">← 返回車站大廳</button>
+      </div>
+
+      <div id="course-banner" class="course-banner"></div>
+
+      <div class="section-heading">
+        <h2>沿線停靠站點（單元列表）</h2>
+        <p>建議先透過「重點翻卡」搭配語音暖身，再挑戰「闖關測驗」拿通關印章！</p>
+      </div>
+
+      <div id="units-container" class="units-timeline"></div>
+    </section>
+
+    <!-- ========== 視圖 3：重點翻卡學習模式 ========== -->
+    <section id="view-flashcards" class="view">
+      <div class="subview-nav space-between">
+        <button id="btn-fc-back" class="btn-back" type="button">← 返回路線圖</button>
+        <div class="fc-toolbar">
+          <span id="fc-counter" class="pill-info">1 / 1</span>
+          <button id="btn-tts-rate" class="pill-btn" type="button" title="切換語音朗讀速度">
+            🔊 語速：1.0x
+          </button>
+        </div>
+      </div>
+
+      <div class="study-header">
+        <h2 id="fc-unit-title">單元名稱</h2>
+        <p class="hint-text">點擊卡片或按空白鍵（Space）翻面，方向鍵 ← / → 切換上下張</p>
+      </div>
+
+      <div class="flashcard-stage">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="點擊翻轉字卡">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-face-label">正面 • 關鍵概念 / 單字</div>
+            <div id="fc-front-text" class="fc-main-text"></div>
+            <div id="fc-subfront-text" class="fc-sub-text"></div>
+            <button id="btn-speak-front" class="btn-speak" type="button">
+              🔊 朗讀發音
+            </button>
+            <div class="tap-hint">點擊卡片查看解析與例句</div>
+          </div>
+
+          <div class="flashcard-face flashcard-back">
+            <div class="card-face-label">背面 • 釋義與例句</div>
+            <div id="fc-back-text" class="fc-back-main"></div>
+            <div id="fc-example-box" class="fc-example-box">
+              <div class="fc-example-row">
+                <p id="fc-example-text" class="fc-example-text"></p>
+                <button id="btn-speak-example" class="btn-speak-sm" type="button" title="朗讀例句">🔊</button>
+              </div>
+              <p id="fc-example-trans" class="fc-example-trans"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button id="btn-fc-prev" class="btn-secondary" type="button">← 上一張</button>
+        <button id="btn-fc-master" class="btn-outline" type="button">☆ 標記已熟練</button>
+        <button id="btn-fc-flip" class="btn-secondary" type="button">🔄 翻面</button>
+        <button id="btn-fc-next" class="btn-primary" type="button">下一張 →</button>
+      </div>
+
+      <div class="fc-footer-cta">
+        <button id="btn-fc-to-quiz" class="btn-accent-lg" type="button">
+          🎯 準備好了！直接進入本單元闖關測驗 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== 視圖 4：四選一闖關測驗 / 錯題重練 ========== -->
+    <section id="view-quiz" class="view">
+      <div class="subview-nav space-between">
+        <button id="btn-quiz-back" class="btn-back" type="button">← 離開測驗</button>
+        <div class="quiz-meta">
+          <span id="quiz-mode-tag" class="pill-info">單元闖關</span>
+          <span id="quiz-progress-text" class="pill-info">1 / 5</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="quiz-progress-bar" class="progress-fill"></div>
+      </div>
+
+      <!-- 題目作答區 -->
+      <div id="quiz-card" class="quiz-card">
+        <div class="quiz-q-header">
+          <span id="quiz-source-label" class="quiz-source-label"></span>
+          <button id="btn-speak-question" class="btn-speak-sm hidden" type="button">
+            🔊 聽題目發音
+          </button>
+        </div>
+
+        <h2 id="quiz-question-text" class="quiz-question"></h2>
+
+        <div id="quiz-options" class="quiz-options"></div>
+
+        <div id="quiz-explanation" class="quiz-explanation hidden">
+          <div class="exp-header">
+            <strong id="exp-status"></strong>
+            <span id="exp-mistake-note" class="exp-note"></span>
+          </div>
+          <p id="exp-text"></p>
+          <div class="exp-actions">
+            <button id="btn-quiz-next" class="btn-primary" type="button">下一題 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗結算畫面 -->
+      <div id="quiz-summary" class="quiz-summary hidden">
+        <div id="summary-icon" class="summary-icon">🏆</div>
+        <h2 id="summary-title">恭喜通關！</h2>
+        <p id="summary-subtitle" class="summary-subtitle"></p>
+
+        <div class="summary-metrics">
+          <div class="metric">
+            <span>正確率</span>
+            <strong id="summary-percent">100%</strong>
+          </div>
+          <div class="metric">
+            <span>答對題數</span>
+            <strong id="summary-correct">3 / 3</strong>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-summary-retry" class="btn-secondary" type="button">🔄 再挑戰一次</button>
+          <button id="btn-summary-mistakes" class="btn-danger hidden" type="button">📕 立即複習錯題</button>
+          <button id="btn-summary-back" class="btn-primary" type="button">返回路線圖</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 視圖 5：錯題月台（錯題本） ========== -->
+    <section id="view-mistakes" class="view">
+      <div class="subview-nav space-between">
+        <button class="btn-back" data-action="go-lobby" type="button">← 返回車站大廳</button>
+        <button id="btn-clear-mistakes" class="btn-text-danger" type="button">清空全部錯題</button>
+      </div>
+
+      <div class="mistakes-hero">
+        <div>
+          <h2>📕 錯題月台</h2>
+          <p>只要在測驗中答錯的題目都會自動收錄在這裡；重練答對後會自動移出錯題本！</p>
+        </div>
+        <button id="btn-start-mistake-quiz" class="btn-danger-lg" type="button">
+          🚆 啟動錯題複習特快車
+        </button>
+      </div>
+
+      <div id="mistakes-list" class="mistakes-list"></div>
+    </section>
+  </main>
+
+  <!-- ========== 彈窗：匯入自訂教材 JSON ========== -->
+  <div id="modal-import" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-import-title">➕ 匯入你的自訂教材（JSON）</h2>
+        <button class="modal-close" data-close-modal="true" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          將你的講義交給 AI，請它依照標準格式輸出 JSON，貼在下方即可<strong>即時載入到車站大廳測試</strong>，也可以直接下載成永久 `.js` 教材檔放進 <code>data/</code> 資料夾！
+        </p>
+
+        <div class="import-tools">
+          <button id="btn-copy-prompt" class="btn-outline-sm" type="button">📋 複製給 AI 的標準轉換提示詞</button>
+          <label class="btn-outline-sm file-upload-label">
+            📂 上傳 .json 檔案
+            <input id="input-json-file" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="btn-load-sample-json" class="btn-outline-sm" type="button">✨ 填入範例格式參考</button>
+        </div>
+
+        <textarea id="textarea-json" class="json-textarea" rows="10" placeholder="在這裡貼上 AI 生成的教材 JSON..."></textarea>
+
+        <!-- 指派課程放置的月台 -->
+        <div class="import-platform-box">
+          <div class="import-platform-row">
+            <label for="select-import-platform" class="field-label">🚉 指派到哪個月台？</label>
+            <select id="select-import-platform" class="select-input"></select>
+          </div>
+          <div id="wrap-import-new-platform" class="import-platform-row hidden">
+            <label for="input-import-new-platform" class="field-label">✨ 新月台名稱</label>
+            <input id="input-import-new-platform" type="text" class="text-input" placeholder="例如：檢定月台、段考衝刺月台" />
+          </div>
+          <div class="import-platform-row">
+            <label for="input-import-platform-num" class="field-label">🔢 月台編號（選填）</label>
+            <input id="input-import-platform-num" type="text" class="text-input" placeholder="例如：3A（留空則沿用 JSON 設定）" />
+          </div>
+        </div>
+
+        <div id="import-feedback" class="import-feedback hidden"></div>
+
+        <div class="modal-actions">
+          <button id="btn-import-apply" class="btn-primary" type="button">⚡ 立即載入到車站大廳</button>
+          <button id="btn-import-download-js" class="btn-secondary" type="button">💾 下載為永久教材檔 (.js)</button>
+        </div>
+
+        <div id="custom-courses-section" class="custom-courses-section hidden">
+          <h3>已匯入本機瀏覽器的自訂路線</h3>
+          <div id="custom-courses-list" class="custom-courses-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 彈窗：管理月台與調整課程分類 ========== -->
+  <div id="modal-platforms" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-platforms-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-platforms-title">🚉 管理月台與課程分類</h2>
+        <button class="modal-close" data-close-modal="true" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          你可以在這裡新增新的月台分類（例如「檢定月台」、「段考專區」），或是自由將任何課程搬移到不同月台，變更會即時儲存在瀏覽器中。
+        </p>
+
+        <!-- 新增月台 -->
+        <div class="platform-add-box">
+          <input id="input-new-platform-name" type="text" class="text-input" placeholder="輸入新月台名稱（例如：證照檢定月台）" />
+          <button id="btn-add-platform" class="btn-primary" type="button">➕ 新增月台</button>
+        </div>
+        <div id="platform-manage-feedback" class="import-feedback hidden"></div>
+
+        <!-- 現有月台清單 -->
+        <div class="manage-section">
+          <h3>現有月台清單</h3>
+          <div id="manage-platforms-list" class="platform-tags-list"></div>
+        </div>
+
+        <!-- 調整各課程所屬月台 -->
+        <div class="manage-section">
+          <div class="manage-section-head">
+            <h3>調整各課程所屬月台與編號</h3>
+            <button id="btn-reset-overrides" class="btn-text-danger" type="button">還原預設分類</button>
+          </div>
+          <div id="manage-courses-list" class="manage-courses-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 彈窗：多檔 PDF／圖片 AI 自動生課（方案 B 後端代理） ========== -->
+  <div id="modal-ai-gen" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ai-gen-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-ai-gen-title">🤖 上傳多份 PDF／圖片・AI 自動生課</h2>
+        <button class="modal-close" data-close-modal="true" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="ai-auth-banner" class="ai-status-banner info"></div>
+
+        <!-- 檔案拖曳／多選區 -->
+        <div id="ai-dropzone" class="ai-dropzone">
+          <div class="dropzone-icon">📄🖼️</div>
+          <p class="dropzone-title">拖曳多份 <strong>PDF</strong> 或多張 <strong>課本／講義圖片</strong> 到這裡</p>
+          <p class="dropzone-sub">同一門課程可同時混合多個 PDF 與多張圖片，也能分批點擊下方按鈕追加檔案</p>
+          <label class="btn-primary file-upload-label">
+            📂 選擇 PDF / 圖片（可多選追加）
+            <input id="input-ai-files" type="file" accept=".pdf,application/pdf,image/*" multiple hidden />
+          </label>
+        </div>
+
+        <p id="ai-file-summary" class="ai-file-summary"></p>
+        <div id="ai-file-list" class="ai-file-list"></div>
+
+        <!-- 課程設定 -->
+        <div class="import-platform-box">
+          <div class="import-platform-row">
+            <label for="select-ai-platform" class="field-label">🚉 放到哪個月台？</label>
+            <select id="select-ai-platform" class="select-input"></select>
+          </div>
+          <div id="wrap-ai-new-platform" class="import-platform-row hidden">
+            <label for="input-ai-new-platform" class="field-label">✨ 新月台名稱</label>
+            <input id="input-ai-new-platform" type="text" class="text-input" placeholder="例如：日檢 N5 月台、段考月台" />
+          </div>
+          <div class="import-platform-row">
+            <label for="input-ai-title" class="field-label">📘 課程名稱（選填）</label>
+            <input id="input-ai-title" type="text" class="text-input" placeholder="留空則由 AI 依檔案內容自動命名" />
+          </div>
+          <div class="import-platform-row">
+            <label for="select-ai-lang" class="field-label">🔊 主要語音語系</label>
+            <select id="select-ai-lang" class="select-input">
+              <option value="zh-TW">繁體中文（zh-TW）</option>
+              <option value="ja-JP">日語（ja-JP）</option>
+              <option value="en-US">美式英語（en-US）</option>
+              <option value="ko-KR">韓語（ko-KR）</option>
+              <option value="fr-FR">法語（fr-FR）</option>
+              <option value="de-DE">德語（de-DE）</option>
+            </select>
+          </div>
+          <div class="import-platform-row">
+            <label for="textarea-ai-instruction" class="field-label">📝 額外生成需求</label>
+            <input id="textarea-ai-instruction" type="text" class="text-input" placeholder="例如：依課文分成 3～4 個站點，含假名與易錯解析" />
+          </div>
+          <div class="import-platform-row">
+            <label for="input-backend-url" class="field-label">🌐 後端代理網址</label>
+            <input id="input-backend-url" type="url" class="text-input" placeholder="https://learning-station-api.你的帳號.workers.dev/api/generate-course" />
+          </div>
+        </div>
+
+        <div id="ai-gen-feedback" class="import-feedback hidden"></div>
+
+        <div class="modal-actions">
+          <button id="btn-ai-generate" class="btn-primary" type="button">✨ 開始由 AI 生成課程</button>
+          <button id="btn-ai-download-last" class="btn-secondary hidden" type="button">💾 下載剛生成的教材檔 (.js)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="station-footer">
+    <p>學習中央車站模板 • 所有學習進度與錯題皆自動儲存在本機瀏覽器（localStorage）</p>
+  </footer>
+
+  <!-- 1. 先載入教材註冊中心 -->
+  <script src="data/registry.js"></script>
+
+  <!-- 2. 載入各月台教材檔（之後要新增自己的教材，只要在這裡多加一行 script 即可！） -->
+  <script src="data/platform-english.js"></script>
+  <script src="data/platform-japanese.js"></script>
+  <script src="data/platform-minna-l1.js"></script>
+  <script src="data/platform-science.js"></script>
+
+  <!-- 3. 載入設定、儲存、主程式與 AI 多檔生課模組 -->
+  <!-- 若之後啟用 Firebase Google 登入，只要取消下方兩行註解即可 -->
+  <!-- <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script> -->
+  <!-- <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script> -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ai-generator.js"></script>
+</body>
+</html>
